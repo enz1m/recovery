@@ -179,3 +179,4 @@ app-restore-a76e13 = Wiederherstellen
 app-restore-from-a-backup-3e44e6 = Aus einer Sicherung wiederherstellen
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Hol deine Dateien aus einer verschlüsselten Sicherung zurück
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Hol deine Dateien aus einer verschlüsselten Sicherung auf einem Laufwerk, einer Netzwerkfreigabe oder einem Server zurück.
+app-create-system-restore-point = Wiederherstellungspunkt erstellen

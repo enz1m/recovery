@@ -60,6 +60,7 @@ enum Msg {
     Go(Page),
     Back,
     ChooseSnapshot(usize),
+    CreateSnapshot,
     Restore,
     Logs,
     Theme(bool),
@@ -112,6 +113,7 @@ struct Recovery {
     page: Page,
     power_return: Page,
     after_auth: Page,
+    open_snapshots: bool,
     terminal_after_auth: bool,
     state: Value,
     snapshot: Option<usize>,
@@ -354,6 +356,13 @@ impl Recovery {
                     return self.enter(page);
                 }
             }
+            Msg::CreateSnapshot => {
+                if !self.busy && self.state["can_create"] == true {
+                    self.snapshot = None;
+                    self.details = Value::Null;
+                    return self.call(json!({"action":"snapshot_create"}));
+                }
+            }
             Msg::ChooseSnapshot(i) => {
                 if !self.busy && self.state["choices"][i]["available"] != false {
                     self.snapshot = Some(i);
@@ -508,6 +517,13 @@ impl Recovery {
                                 if let Some(a) = self.accounts.first() {
                                     self.user = a["name"].as_str().unwrap_or("").into();
                                 }
+                                if self.open_snapshots {
+                                    self.open_snapshots = false;
+                                    return self.enter(Page::Snapshots);
+                                }
+                            }
+                            "snapshot_create" => {
+                                return self.call(json!({"action":"inspect"}));
                             }
                             "inspect" | "authenticate" => {
                                 if action == "inspect" {
@@ -645,7 +661,12 @@ impl Recovery {
                     let status = std::process::Command::new("/usr/bin/sudo")
                         .args(["-n", "/usr/bin/systemctl", action])
                         .status();
-                    if !status.is_ok_and(|s| s.success()) {
+                    let requested = status.is_ok_and(|s| s.success())
+                        || std::process::Command::new("/usr/bin/systemctl")
+                            .arg(action)
+                            .status()
+                            .is_ok_and(|s| s.success());
+                    if !requested {
                         self.notice = if action == "reboot" {
                             crate::i18n::label("The computer could not be restarted automatically. Use the Restart button or the power button.").into()
                         } else {
@@ -695,10 +716,15 @@ fn main() -> iced::Result {
 
 fn localized_main() -> iced::Result {
     let demo = std::env::args().any(|a| a == "--demo");
+    let open_snapshots = std::env::args().any(|arg| arg == "--snapshots");
     let settings = window_settings();
     enzui_widgets::app_setup::run_with_services(
         iced::application(
-            move || Recovery::new(demo),
+            move || {
+                let (mut recovery, task) = Recovery::new(demo);
+                recovery.open_snapshots = open_snapshots;
+                (recovery, task)
+            },
             Recovery::update,
             Recovery::view,
         )

@@ -183,3 +183,4 @@ app-restore-a76e13 = Przywróć
 app-restore-from-a-backup-3e44e6 = Przywróć z kopii zapasowej
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Odzyskaj swoje pliki z zaszyfrowanej kopii zapasowej
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Odzyskaj swoje pliki z zaszyfrowanej kopii zapasowej na dysku, w udziale sieciowym lub na serwerze.
+app-create-system-restore-point = Utwórz punkt przywracania

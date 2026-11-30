@@ -481,10 +481,7 @@ impl Recovery {
                                         Msg::ChooseSnapshot(i)
                                     )
                                     .enabled(
-                                        c["available"] != false
-                                            && self.state["images"]
-                                                .as_array()
-                                                .is_some_and(|v| !v.is_empty())
+                                        c["available"] != false && self.restore_runtime_available()
                                     )
                                     .into_element()
                                 ]

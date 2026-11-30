@@ -1,10 +1,27 @@
 use super::*;
 use iced::widget::{column, row};
 impl Recovery {
+    pub(crate) fn restore_runtime_available(&self) -> bool {
+        self.state["offline"] == true
+            || self.state["images"]
+                .as_array()
+                .is_some_and(|images| !images.is_empty())
+    }
+
     pub(crate) fn snapshots_view(&self) -> Element<'_, Msg> {
         let mut list =
             column![enz_text(crate::i18n::label("Restore points")).size(TextSize::Title3)]
                 .spacing(8);
+        if self.state["can_create"] == true {
+            list = list.push(
+                enz_button(
+                    crate::i18n::label("Create a restore point"),
+                    Msg::CreateSnapshot,
+                )
+                .enabled(!self.busy)
+                .into_element(),
+            );
+        }
         if let Some(choices) = self.state["choices"].as_array() {
             for (i, c) in choices.iter().enumerate() {
                 let selected = self.snapshot == Some(i);
@@ -127,9 +144,7 @@ impl Recovery {
         let ready = self.snapshot.is_some()
             && !self.details.is_null()
             && !self.busy
-            && self.state["images"]
-                .as_array()
-                .is_some_and(|v| !v.is_empty());
+            && self.restore_runtime_available();
         container(
             column![
                 column![

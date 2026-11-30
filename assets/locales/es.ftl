@@ -179,3 +179,4 @@ app-restore-a76e13 = Restaurar
 app-restore-from-a-backup-3e44e6 = Restaurar desde una copia de seguridad
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Recupera tus archivos desde una copia de seguridad cifrada
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Recupera tus archivos desde una copia cifrada en una unidad, un recurso de red o un servidor.
+app-create-system-restore-point = Crear un punto de restauración

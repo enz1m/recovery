@@ -179,3 +179,4 @@ app-restore-a76e13 = Herstellen
 app-restore-from-a-backup-3e44e6 = Herstellen vanuit een back-up
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Haal je bestanden terug uit een versleutelde back-up
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Haal je bestanden terug uit een versleutelde back-up op een schijf, een netwerkshare of een server.
+app-create-system-restore-point = Een herstelpunt maken

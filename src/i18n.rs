@@ -215,6 +215,7 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Restore and restart", "app-restore-and-restart-508fae"),
     ("Restore from a backup", "app-restore-from-a-backup-3e44e6"),
     ("Restore personal files to", "app-restore-personal-files-to-8cc2a2"),
+    ("Create a restore point", "app-create-system-restore-point"),
     ("Restore points", "app-restore-points-29f90b"),
     ("Restore system", "app-restore-system-97fa59"),
     ("Restore system files while keeping your personal files.", "app-restore-system-files-while-keeping-your-personal-files-87fe90"),
