@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Restore from a backup
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Bring back your files from an encrypted backup
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Bring back your files from an encrypted backup on a drive, a network share or a server.
 app-create-system-restore-point = Create a restore point
+
+app-back-to-restore-points = Back to restore points
+app-manual-restore-point = Manual restore point
+app-manual-restore-point-numbered = Manual restore point · Snapshot { $n }
+app-before-system-update = Before system update
+app-before-system-update-numbered = Before system update · Snapshot { $n }

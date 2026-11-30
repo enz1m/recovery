@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Restaurer depuis une sauvegarde
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Récupérez vos fichiers depuis une sauvegarde chiffrée
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Récupérez vos fichiers depuis une sauvegarde chiffrée sur un disque, un partage réseau ou un serveur.
 app-create-system-restore-point = Créer un point de restauration
+
+app-back-to-restore-points = Retour aux points de restauration
+app-manual-restore-point = Point de restauration manuel
+app-manual-restore-point-numbered = Point de restauration manuel · Instantané { $n }
+app-before-system-update = Avant la mise à jour du système
+app-before-system-update-numbered = Avant la mise à jour du système · Instantané { $n }

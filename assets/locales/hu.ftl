@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Visszaállítás biztonsági mentésből
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Hozd vissza a fájljaidat egy titkosított biztonsági mentésből
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Hozd vissza a fájljaidat egy meghajtón, hálózati megosztáson vagy kiszolgálón lévő titkosított biztonsági mentésből.
 app-create-system-restore-point = Visszaállítási pont létrehozása
+
+app-back-to-restore-points = Vissza a visszaállítási pontokhoz
+app-manual-restore-point = Kézi visszaállítási pont
+app-manual-restore-point-numbered = Kézi visszaállítási pont · Pillanatkép { $n }
+app-before-system-update = A rendszerfrissítés előtt
+app-before-system-update-numbered = A rendszerfrissítés előtt · Pillanatkép { $n }

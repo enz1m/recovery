@@ -42,6 +42,16 @@ fn no_implicit_restore_or_copy() {
     let _ = s.update(Msg::Window(WindowCommand::Close));
     assert_eq!(s.page, Page::Power);
     assert_eq!(s.power_return, Page::Snapshots);
+    s.page = Page::Snapshots;
+    s.snapshot = Some(0);
+    s.details = json!({"changes": []});
+    s.state = json!({"runs": {}, "activations": {}});
+    let original = s.state.clone();
+    let _ = s.update(Msg::Back);
+    let _ = s.update(Msg::Restore);
+    assert_eq!(s.page, Page::Snapshots);
+    assert!(s.snapshot.is_none() && s.details.is_null() && !s.busy);
+    assert_eq!(s.state, original);
 }
 #[test]
 fn preview_never_reboots() {

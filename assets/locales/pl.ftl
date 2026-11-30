@@ -184,3 +184,9 @@ app-restore-from-a-backup-3e44e6 = Przywróć z kopii zapasowej
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Odzyskaj swoje pliki z zaszyfrowanej kopii zapasowej
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Odzyskaj swoje pliki z zaszyfrowanej kopii zapasowej na dysku, w udziale sieciowym lub na serwerze.
 app-create-system-restore-point = Utwórz punkt przywracania
+
+app-back-to-restore-points = Wróć do punktów przywracania
+app-manual-restore-point = Ręczny punkt przywracania
+app-manual-restore-point-numbered = Ręczny punkt przywracania · Migawka { $n }
+app-before-system-update = Przed aktualizacją systemu
+app-before-system-update-numbered = Przed aktualizacją systemu · Migawka { $n }

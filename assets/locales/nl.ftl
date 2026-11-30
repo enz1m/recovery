@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Herstellen vanuit een back-up
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Haal je bestanden terug uit een versleutelde back-up
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Haal je bestanden terug uit een versleutelde back-up op een schijf, een netwerkshare of een server.
 app-create-system-restore-point = Een herstelpunt maken
+
+app-back-to-restore-points = Terug naar herstelpunten
+app-manual-restore-point = Handmatig herstelpunt
+app-manual-restore-point-numbered = Handmatig herstelpunt · Momentopname { $n }
+app-before-system-update = Vóór de systeemupdate
+app-before-system-update-numbered = Vóór de systeemupdate · Momentopname { $n }

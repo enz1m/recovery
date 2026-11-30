@@ -348,6 +348,15 @@ impl Recovery {
             }
             Msg::Back => {
                 if !self.busy && !self.backup.busy() {
+                    if self.page == Page::Snapshots
+                        && let Some(index) = self.snapshot.take()
+                    {
+                        self.details = Value::Null;
+                        self.show_changes = false;
+                        self.error.clear();
+                        self.notice.clear();
+                        return iced::widget::operation::focus(snapshots::snapshot_row_id(index));
+                    }
                     let page = match self.page {
                         Page::Power => self.power_return,
                         _ => Page::Home,
@@ -364,12 +373,14 @@ impl Recovery {
                 }
             }
             Msg::ChooseSnapshot(i) => {
-                if !self.busy && self.state["choices"][i]["available"] != false {
+                if !self.busy
+                    && let Some(c) = self.state["choices"].get(i)
+                    && c["available"] != false
+                {
                     self.snapshot = Some(i);
                     self.page = Page::Snapshots;
                     self.details = Value::Null;
                     self.show_changes = false;
-                    let c = &self.state["choices"][i];
                     return self.call(json!({"action":"snapshot_details","birth":c["birth"],"generation":c["generation"],"digest":self.state["digest"]}));
                 }
             }
@@ -527,6 +538,11 @@ impl Recovery {
                             }
                             "inspect" | "authenticate" => {
                                 if action == "inspect" {
+                                    if self.state["digest"] != v["digest"] {
+                                        self.snapshot = None;
+                                        self.details = Value::Null;
+                                        self.show_changes = false;
+                                    }
                                     self.state = v;
                                 }
                                 self.authenticated = true;
@@ -537,6 +553,19 @@ impl Recovery {
                                         return self.call(json!({"action":"terminal"}));
                                     }
                                     return self.enter(self.after_auth);
+                                }
+                                if self.page == Page::Snapshots
+                                    && self.snapshot.is_none()
+                                    && let Some(index) =
+                                        self.state["choices"].as_array().and_then(|choices| {
+                                            choices
+                                                .iter()
+                                                .position(|choice| choice["available"] != false)
+                                        })
+                                {
+                                    return iced::widget::operation::focus(
+                                        snapshots::snapshot_row_id(index),
+                                    );
                                 }
                             }
                             "logs" => self.logs = v["logs"].as_str().unwrap_or("").into(),
@@ -570,7 +599,10 @@ impl Recovery {
                                     }
                                 }
                             }
-                            "snapshot_details" => self.details = v,
+                            "snapshot_details" => {
+                                self.details = v;
+                                return iced::widget::operation::focus("recovery-snapshot-back");
+                            }
                             "files_destination" => {
                                 self.destination_path = v["path"].as_str().unwrap_or("").into();
                                 self.destination_page = v["page"].as_u64().unwrap_or(0) as usize;
@@ -692,17 +724,35 @@ fn bytes(n: u64) -> String {
     format!("{} {unit}", i18n::decimal(&format!("{value:.1}")))
 }
 
-fn snapshot_label(v: &Value) -> String {
-    v["ordinal"]
-        .as_u64()
-        .map(|n| {
-            crate::i18n::format(
-                crate::i18n::localizer(),
-                "System snapshot {n}",
-                &[("n", &(n))],
-            )
+fn snapshot_label(choice: &Value) -> String {
+    // The catalog binds these names to the birth record and boot generation.
+    // Other generations (including older layouts) retain the generic label.
+    let origin = choice["generation"]
+        .as_str()
+        .filter(|generation| choice["birth"].as_str() == Some(*generation));
+    let has_suffix = |id: &str, prefix: &str, length| {
+        id.strip_prefix(prefix).is_some_and(|suffix| {
+            suffix.len() == length
+                && suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
         })
-        .unwrap_or_else(|| crate::i18n::label("System snapshot").into())
+    };
+    let (label, numbered) = match origin {
+        Some(id) if has_suffix(id, "old-manual-", 24) => (
+            "Manual restore point",
+            "Manual restore point · Snapshot {n}",
+        ),
+        Some(id) if has_suffix(id, "old-api-", 32) => (
+            "Before system update",
+            "Before system update · Snapshot {n}",
+        ),
+        _ => ("System snapshot", "System snapshot {n}"),
+    };
+    match choice["ordinal"].as_u64() {
+        Some(n) => crate::i18n::format(crate::i18n::localizer(), numbered, &[("n", &n)]),
+        None => crate::i18n::label(label).into(),
+    }
 }
 fn window_settings() -> iced::window::Settings {
     let identity = DesktopApplicationIdentity::new("org.enzimos.Recovery").unwrap();
@@ -759,6 +809,26 @@ fn localized_main() -> iced::Result {
                 },
                 if s.busy {
                     iced::time::every(std::time::Duration::from_millis(100)).map(|_| Msg::Tick)
+                } else {
+                    iced::Subscription::none()
+                },
+                if s.page == Page::Snapshots
+                    || (s.page == Page::Auth && s.after_auth == Page::Snapshots)
+                {
+                    iced::event::listen_with_interest(
+                        iced::event::Interest::KEYBOARD,
+                        |event, status, _| match (event, status) {
+                            (
+                                iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
+                                    repeat: false,
+                                    ..
+                                }),
+                                iced::event::Status::Ignored,
+                            ) => Some(Msg::Back),
+                            _ => None,
+                        },
+                    )
                 } else {
                     iced::Subscription::none()
                 },

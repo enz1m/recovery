@@ -1,4 +1,6 @@
 use super::*;
+use enzui_widgets::focus_button::{FocusStatus, focus_button_maybe};
+use iced::advanced::widget::Id;
 use iced::widget::{column, row};
 impl Recovery {
     pub(crate) fn restore_runtime_available(&self) -> bool {
@@ -26,18 +28,18 @@ impl Recovery {
             for (i, c) in choices.iter().enumerate() {
                 let selected = self.snapshot == Some(i);
                 let available = c["available"] != false;
+                let label = snapshot_label(c);
+                let created = c["created"]
+                    .as_str()
+                    .unwrap_or(crate::i18n::label("Date unavailable"));
+                let accessible_label = format!("{label} · {created}");
                 let content = row![
                     enz_icon(if selected { "circle-check" } else { "history" })
                         .size(22.0)
                         .tint_theme_accent(),
                     column![
-                        enz_text(
-                            c["created"]
-                                .as_str()
-                                .unwrap_or(crate::i18n::label("Date unavailable"))
-                        )
-                        .size(TextSize::Body),
-                        enz_text(snapshot_label(c))
+                        enz_text(label).size(TextSize::Body),
+                        enz_text(created)
                             .size(TextSize::Caption)
                             .tone(TextTone::Muted)
                     ]
@@ -45,16 +47,20 @@ impl Recovery {
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center);
-                let mut b = iced::widget::button(content)
+                list = list.push(
+                    focus_button_maybe(
+                        content,
+                        (available && !self.busy).then_some(Msg::ChooseSnapshot(i)),
+                    )
+                    .id(snapshot_row_id(i))
+                    .content_text(accessible_label)
                     .padding(14)
                     .width(Length::Fill)
-                    .style(move |theme, status| {
+                    .content_align_x(Alignment::Start)
+                    .inset_focus_ring(true)
+                    .style_focus(move |theme, status| {
                         let p = enzui_widgets::theme_lookup::palette(theme);
-                        let hover = matches!(
-                            status,
-                            iced::widget::button::Status::Hovered
-                                | iced::widget::button::Status::Pressed
-                        );
+                        let hover = matches!(status, FocusStatus::Hovered | FocusStatus::Pressed);
                         iced::widget::button::Style {
                             background: Some(
                                 if selected {
@@ -69,15 +75,17 @@ impl Recovery {
                             text_color: p.text,
                             border: iced::Border {
                                 radius: 9.0.into(),
-                                ..Default::default()
+                                width: if status == FocusStatus::Focused {
+                                    enzui_theme::text_defaults::focus_ring_width()
+                                } else {
+                                    0.0
+                                },
+                                color: p.focus_ring,
                             },
                             ..Default::default()
                         }
-                    });
-                if available && !self.busy {
-                    b = b.on_press(Msg::ChooseSnapshot(i));
-                }
-                list = list.push(b);
+                    }),
+                );
                 if !available {
                     list = list.push(
                         enz_text(
@@ -103,16 +111,18 @@ impl Recovery {
         let mut detail = column![].spacing(20);
         if let Some(i) = self.snapshot {
             let c = &self.state["choices"][i];
-            detail = detail
-                .push(enz_text(crate::i18n::label("Selected restore point")).tone(TextTone::Muted))
-                .push(
+            detail = detail.push(
+                column![
+                    enz_text(snapshot_label(c)).size(TextSize::Title2),
                     enz_text(
                         c["created"]
                             .as_str()
-                            .unwrap_or(crate::i18n::label("System snapshot")),
+                            .unwrap_or(crate::i18n::label("Date unavailable")),
                     )
-                    .size(TextSize::Title2),
-                );
+                    .tone(TextTone::Muted),
+                ]
+                .spacing(6),
+            );
             if self.busy && self.action == "snapshot_details" {
                 detail = detail.push(
                     enz_text(crate::i18n::label("Reading system changes…")).tone(TextTone::Muted),
@@ -145,6 +155,16 @@ impl Recovery {
             && !self.details.is_null()
             && !self.busy
             && self.restore_runtime_available();
+        let mut actions = row![].spacing(8).align_y(Alignment::Center);
+        if self.snapshot.is_some() {
+            actions = actions.push(
+                enz_button(crate::i18n::label("Back to restore points"), Msg::Back)
+                    .id("recovery-snapshot-back".into())
+                    .kind(ButtonKind::Secondary)
+                    .enabled(!self.busy)
+                    .into_element(),
+            );
+        }
         container(
             column![
                 column![
@@ -163,8 +183,7 @@ impl Recovery {
                 ]
                 .spacing(30)
                 .height(Length::Fill),
-                row![
-                    Space::new().width(Length::Fill),
+                actions.push(Space::new().width(Length::Fill)).push(
                     enz_button(
                         if self.busy && self.action == "restore" {
                             crate::i18n::label("Starting recovery…")
@@ -176,9 +195,8 @@ impl Recovery {
                     .icon("rotate-ccw")
                     .kind(ButtonKind::Accent)
                     .enabled(ready)
-                    .into_element()
-                ]
-                .align_y(Alignment::Center)
+                    .into_element(),
+                )
             ]
             .spacing(26)
             .height(Length::Fill),
@@ -249,4 +267,8 @@ impl Recovery {
         .padding(20.0)
         .into_element()
     }
+}
+
+pub(crate) fn snapshot_row_id(index: usize) -> Id {
+    Id::from(format!("recovery-snapshot-{index}"))
 }

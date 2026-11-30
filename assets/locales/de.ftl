@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Aus einer Sicherung wiederherstellen
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Hol deine Dateien aus einer verschlüsselten Sicherung zurück
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Hol deine Dateien aus einer verschlüsselten Sicherung auf einem Laufwerk, einer Netzwerkfreigabe oder einem Server zurück.
 app-create-system-restore-point = Wiederherstellungspunkt erstellen
+
+app-back-to-restore-points = Zurück zu den Wiederherstellungspunkten
+app-manual-restore-point = Manueller Wiederherstellungspunkt
+app-manual-restore-point-numbered = Manueller Wiederherstellungspunkt · Momentaufnahme { $n }
+app-before-system-update = Vor der Systemaktualisierung
+app-before-system-update-numbered = Vor der Systemaktualisierung · Momentaufnahme { $n }

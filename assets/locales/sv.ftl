@@ -180,3 +180,9 @@ app-restore-from-a-backup-3e44e6 = Återställ från en säkerhetskopia
 app-bring-back-your-files-from-an-encrypted-backup-bb8992 = Få tillbaka dina filer från en krypterad säkerhetskopia
 app-bring-back-your-files-from-an-encrypted-backup-on-a-drive-a-netw-bd72d5 = Få tillbaka dina filer från en krypterad säkerhetskopia på en disk, en nätverksresurs eller en server.
 app-create-system-restore-point = Skapa en återställningspunkt
+
+app-back-to-restore-points = Tillbaka till återställningspunkterna
+app-manual-restore-point = Manuell återställningspunkt
+app-manual-restore-point-numbered = Manuell återställningspunkt · Ögonblicksbild { $n }
+app-before-system-update = Före systemuppdateringen
+app-before-system-update-numbered = Före systemuppdateringen · Ögonblicksbild { $n }

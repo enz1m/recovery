@@ -42,7 +42,18 @@ fn preview(request: &Value) -> Value {
         }
         "authenticate" => json!({"authenticated_user":"admin"}),
         "inspect" => {
-            json!({"system":"enzimos","digest":"demo","choices":[{"birth":"demo","generation":"before-update","ordinal":1,"available":true,"created":"29 Sep 2026 · 12:00 UTC","kernels":["linux","linux-lts"]}],"images":["demo"],"activations":{},"runs":{}})
+            let snapshots = [
+                ("old-api-0123456789abcdef0123456789abcdef", 2),
+                ("old-manual-0123456789abcdef01234567", 1),
+            ];
+            let choices: Vec<_> = snapshots
+                .into_iter()
+                .map(|(id, ordinal)| {
+                    json!({"birth":id,"generation":id,"ordinal":ordinal,"available":true,
+                    "created":"29 Sep 2026 · 12:00 UTC","kernels":["linux","linux-lts"]})
+                })
+                .collect();
+            json!({"system":"enzimos","digest":"demo","choices":choices,"images":["demo"],"activations":{},"runs":{}})
         }
         "files_list" => {
             json!({"path":request["path"],"page":0,"more":false,"entries":[{"name":"Documents","path":"/home/admin/Documents","directory":true,"size":0},{"name":"Pictures","path":"/home/admin/Pictures","directory":true,"size":0},{"name":"notes.txt","path":"/home/admin/notes.txt","directory":false,"size":1240}]})
