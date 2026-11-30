@@ -345,21 +345,13 @@ impl Recovery {
                     // 640 px, where two columns elided every description.
                     body = body.push(
                         enzui_widgets::enz_responsive(move |size: iced::Size| {
-                            let tiles: Vec<Element<'_, Msg>> = vec![
+                            let mut tiles: Vec<Element<'_, Msg>> = vec![
                                 self.tile(
                                     "folder-open",
                                     crate::i18n::label("Back up files"),
                                     crate::i18n::label("Copy important files to a USB drive or external hard drive."),
                                     Msg::Go(Page::Files)
                                 ),
-                                if crate::backup_page::available(self.demo) {
-                                    self.tile(
-                                        "hard-drive-download",
-                                        crate::i18n::label("Restore from a backup"),
-                                        crate::i18n::label("Bring back your files from an encrypted backup on a drive, a network share or a server."),
-                                        Msg::Go(Page::Backup)
-                                    )
-                                } else {
                                 self.tile(
                                     "history",
                                     if self.pending_confirmation {
@@ -373,9 +365,17 @@ impl Recovery {
                                         crate::i18n::label("Restore system files while keeping your personal files.")
                                     },
                                     Msg::Go(Page::Snapshots)
-                                )
-                                },
-
+                                ),
+                            ];
+                            if crate::backup_page::available(self.demo) {
+                                tiles.push(self.tile(
+                                    "hard-drive-download",
+                                    crate::i18n::label("Restore from a backup"),
+                                    crate::i18n::label("Bring back your files from an encrypted backup on a drive, a network share or a server."),
+                                    Msg::Go(Page::Backup)
+                                ));
+                            }
+                            tiles.extend([
                                 self.tile(
                                     "terminal",
                                     crate::i18n::label("Open terminal"),
@@ -388,7 +388,7 @@ impl Recovery {
                                     crate::i18n::label("Read warnings to help find what went wrong."),
                                     Msg::Logs
                                 )
-                            ];
+                            ]);
                             if size.width < 640.0 {
                                 let el: Element<'_, Msg> = column(tiles).spacing(16).into();
                                 el
