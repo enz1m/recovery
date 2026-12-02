@@ -4,7 +4,7 @@ use enzui_core::localization::{
 };
 use std::sync::OnceLock;
 
-/// The installer's languages: recovery speaks whatever the system was installed in.
+// Keep the supported languages aligned with the installer.
 const BUNDLED: [(&str, &str); 10] = [
     ("en-US", include_str!("../assets/locales/en-US.ftl")),
     ("de", include_str!("../assets/locales/de.ftl")),

@@ -1,10 +1,8 @@
 use super::*;
 use iced::widget::column;
 
-/// The action footer below the page divider.
 const FOOTER_HEIGHT: f32 = 77.0;
 
-/// Recovery's own app icon (the enzimOS icon theme's org.enzimos.Recovery), in full colour.
 const RECOVERY_ICON: &[u8] = include_bytes!("../../assets/org.enzimos.Recovery.svg");
 
 fn recovery_icon<'a>(size: f32) -> Element<'a, Msg> {
@@ -150,7 +148,6 @@ impl Recovery {
         enzui_widgets::toast_host::enz_toast_layer(
             shell,
             self.notices(),
-            // Above the footer and its button on the pages that have one.
             enzui_widgets::toast_host::ToastOverlayPlacement::default().bottom_inset(
                 if matches!(self.page, Page::Auth | Page::Finished) {
                     FOOTER_HEIGHT
@@ -160,10 +157,7 @@ impl Recovery {
             ),
         )
     }
-    /// Operation errors and results, as dismissible notices in the
-    /// bottom-right corner. They stay until dismissed or the next operation
-    /// or page clears them. The snapshot page keeps its own restore banner,
-    /// and the file manager reports results in its status line.
+    // Notices persist until dismissal, navigation, or a new operation.
     fn notices(&self) -> Option<Element<'_, Msg>> {
         use enzui_widgets::notice_stack::{EnzNotice, enz_notice_stack};
         use enzui_widgets::toast::ToastTone;
@@ -227,11 +221,7 @@ impl Recovery {
                 enzui_widgets::focus_button::FocusStatus::Hovered
                     | enzui_widgets::focus_button::FocusStatus::Pressed
             );
-            // A card surface with the decorative hairline (`border`), not the
-            // control outline (`control_border`, the 3:1 rim checkboxes use):
-            // the tiles are content, and a dark rule around each one made the
-            // page look like a form from another decade. Hover lifts the fill;
-            // focus alone takes the accent ring.
+            // Reserve the control outline for interactive controls that require the higher contrast.
             let focused = status == enzui_widgets::focus_button::FocusStatus::Focused;
             iced::widget::button::Style {
                 background: Some(if hover { p.surface_hover } else { p.surface }.into()),
@@ -266,7 +256,6 @@ impl Recovery {
             return self.logs_view();
         }
         let (icon, title, subtitle) = self.heading();
-        // The start page introduces the app, so it carries Recovery's own icon.
         let glyph: Element<'_, Msg> = if self.page == Page::Home {
             recovery_icon(48.0)
         } else {
@@ -341,8 +330,7 @@ impl Recovery {
         } else {
             match self.page {
                 Page::Home => {
-                    // Two tiles a row on a wide window, one column below
-                    // 640 px, where two columns elided every description.
+                    // A single column keeps descriptions visible below 640 px.
                     body = body.push(
                         enzui_widgets::enz_responsive(move |size: iced::Size| {
                             let mut tiles: Vec<Element<'_, Msg>> = vec![

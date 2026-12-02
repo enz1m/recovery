@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! Restore from a backup (recovery environment only): find the encrypted
-//! backup on an external drive, a network share or a backup server, choose a
-//! snapshot and restore its personal files to an external drive. The
-//! backup's own password unlocks it; enzimos-recovery-backup does the work.
+//! Restore personal files from an encrypted backup in the recovery environment.
 use crate::i18n::label;
 use enzui_widgets::{
     button::{ButtonKind, enz_button},
@@ -18,7 +15,6 @@ use zeroize::Zeroizing;
 
 const TOOL: &str = "/usr/lib/enzimos-recovery/enzimos-recovery-backup";
 
-/// Where the backup is.
 const KINDS: [&str; 3] = [
     "External drive",
     "Network share (SMB)",
@@ -47,7 +43,6 @@ pub(crate) enum Message {
     List,
     Choose(usize),
     Restore,
-    /// A progress fraction, or the tool's final answer.
     Progress(f64),
     Done(String, Result<Value, String>),
 }
@@ -71,7 +66,6 @@ pub(crate) struct Page {
     done: String,
 }
 
-/// Whether this is the recovery environment (not the installed system).
 pub(crate) fn available(demo: bool) -> bool {
     !demo && std::path::Path::new("/etc/enzimos-recovery-env").is_file()
 }
@@ -91,7 +85,7 @@ fn drive_name(d: &Value) -> String {
     .to_owned()
 }
 
-/// Run the tool once: the request on stdin, progress then a result line out.
+// The helper accepts JSON on stdin and emits progress before its terminal result.
 fn call(action: &'static str, request: Value) -> Task<Message> {
     Task::run(
         iced::stream::channel(

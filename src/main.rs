@@ -37,7 +37,7 @@ enum Page {
     Logs,
     Power,
     Finished,
-    /// Restore from an encrypted backup (recovery environment only).
+    // Only available in the recovery environment.
     Backup,
 }
 #[derive(Clone)]
@@ -487,7 +487,6 @@ impl Recovery {
                         self.after_auth = Page::Home;
                         self.terminal_after_auth = true;
                         self.page = Page::Auth;
-                        // Focus the password, as the other three tools do.
                         return iced::widget::operation::focus("recovery-admin-password");
                     } else {
                         return self.call(json!({"action":"terminal"}));
@@ -725,8 +724,7 @@ fn bytes(n: u64) -> String {
 }
 
 fn snapshot_label(choice: &Value) -> String {
-    // The catalog binds these names to the birth record and boot generation.
-    // Other generations (including older layouts) retain the generic label.
+    // Use a catalog label only when the birth record and boot generation match.
     let origin = choice["generation"]
         .as_str()
         .filter(|generation| choice["birth"].as_str() == Some(*generation));

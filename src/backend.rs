@@ -26,8 +26,7 @@ pub(crate) fn run(
         },
     )
 }
-/// The preview's answer. `ENZIMOS_RECOVERY_DEMO_FAIL=<action>` makes that
-/// preview action fail, so captures can show the failure notice.
+// `ENZIMOS_RECOVERY_DEMO_FAIL=<action>` forces that demo action to fail.
 fn preview_result(request: &Value) -> Result<Value, String> {
     let action = request["action"].as_str().unwrap_or("");
     if std::env::var("ENZIMOS_RECOVERY_DEMO_FAIL").is_ok_and(|failing| failing == action) {
@@ -84,8 +83,7 @@ fn preview(request: &Value) -> Value {
     }
 }
 
-// Keep one authenticated read-only native connection for navigation.
-// Mutations use run() and its original cancellation lifecycle.
+// Mutations require a separate request with fresh authentication.
 pub(crate) fn browse(
     user: String,
     password: Zeroizing<String>,

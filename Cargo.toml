@@ -19,7 +19,7 @@ enzimos-recovery-transport = { path = "transport" }
 
 [features]
 default = []
-# Compatibility for existing build commands; all builds use native helpers.
+# Retain --features native-helpers for packaging.
 native-helpers = []
 x11 = ["iced/x11", "enzui-widgets/x11"]
 

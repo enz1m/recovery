@@ -174,8 +174,7 @@ impl Recovery {
                 ]
                 .spacing(8),
                 row![
-                    // Up to 340 px, sharing the width with the detail on a
-                    // narrow window instead of leaving it a 30 px column.
+                    // Allow the summary to shrink on narrow windows so the details remain visible.
                     container(enz_scroll_view(list).height(Length::Fill).into_element())
                         .width(Length::Fill.max(340.0)),
                     container(enz_scroll_view(detail).height(Length::Fill).into_element())
