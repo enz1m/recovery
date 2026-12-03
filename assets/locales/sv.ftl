@@ -186,3 +186,4 @@ app-manual-restore-point = Manuell återställningspunkt
 app-manual-restore-point-numbered = Manuell återställningspunkt · Ögonblicksbild { $n }
 app-before-system-update = Före systemuppdateringen
 app-before-system-update-numbered = Före systemuppdateringen · Ögonblicksbild { $n }
+app-flatpak-apps-kept = Flatpak-appar behålls. Ändringar i systempaket återställs.

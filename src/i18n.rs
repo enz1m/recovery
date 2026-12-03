@@ -161,6 +161,7 @@ const MESSAGES: &[(&str, &str)] = &[
     ("Find backups", "app-find-backups-e9b6a2"),
     ("Find drives", "app-find-drives-12d17c"),
     ("Finding restore points…", "app-finding-restore-points-c22f16"),
+    ("Flatpak apps are kept. System package changes are reverted.", "app-flatpak-apps-kept"),
     ("Finish recovery", "app-finish-recovery-2031da"),
     ("Folder actions", "app-folder-actions-b7ea53"),
     ("Folder created", "app-folder-created-b1dfe0"),

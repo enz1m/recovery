@@ -190,3 +190,4 @@ app-manual-restore-point = Ręczny punkt przywracania
 app-manual-restore-point-numbered = Ręczny punkt przywracania · Migawka { $n }
 app-before-system-update = Przed aktualizacją systemu
 app-before-system-update-numbered = Przed aktualizacją systemu · Migawka { $n }
+app-flatpak-apps-kept = Aplikacje Flatpak zostają zachowane. Zmiany w pakietach systemowych są cofane.

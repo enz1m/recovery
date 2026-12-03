@@ -186,3 +186,4 @@ app-manual-restore-point = Manual restore point
 app-manual-restore-point-numbered = Manual restore point · Snapshot { $n }
 app-before-system-update = Before system update
 app-before-system-update-numbered = Before system update · Snapshot { $n }
+app-flatpak-apps-kept = Flatpak apps are kept. System package changes are reverted.

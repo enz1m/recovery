@@ -186,3 +186,4 @@ app-manual-restore-point = Kézi visszaállítási pont
 app-manual-restore-point-numbered = Kézi visszaállítási pont · Pillanatkép { $n }
 app-before-system-update = A rendszerfrissítés előtt
 app-before-system-update-numbered = A rendszerfrissítés előtt · Pillanatkép { $n }
+app-flatpak-apps-kept = A Flatpak-alkalmazások megmaradnak. A rendszercsomagok módosításai visszavonásra kerülnek.

@@ -186,3 +186,4 @@ app-manual-restore-point = Handmatig herstelpunt
 app-manual-restore-point-numbered = Handmatig herstelpunt · Momentopname { $n }
 app-before-system-update = Vóór de systeemupdate
 app-before-system-update-numbered = Vóór de systeemupdate · Momentopname { $n }
+app-flatpak-apps-kept = Flatpak-apps blijven behouden. Wijzigingen aan systeempakketten worden teruggedraaid.

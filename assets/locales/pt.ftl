@@ -186,3 +186,4 @@ app-manual-restore-point = Ponto de restauro manual
 app-manual-restore-point-numbered = Ponto de restauro manual · Instantâneo { $n }
 app-before-system-update = Antes da atualização do sistema
 app-before-system-update-numbered = Antes da atualização do sistema · Instantâneo { $n }
+app-flatpak-apps-kept = As aplicações Flatpak são mantidas. As alterações aos pacotes do sistema são revertidas.
