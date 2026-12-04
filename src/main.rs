@@ -14,7 +14,6 @@ use enzui_widgets::app_shell::{
     enz_app_shell,
 };
 use enzui_widgets::button::ButtonKind;
-use enzui_widgets::title_bar::enz_title_bar;
 use enzui_widgets::title_bar_gesture::WindowCommand;
 use enzui_widgets::{
     BannerTone, TextSize, TextTone, enz_banner, enz_button, enz_divider, enz_icon, enz_scroll_view,
@@ -149,7 +148,43 @@ struct Recovery {
     cancel: Option<tokio::sync::oneshot::Sender<()>>,
     cancelling: bool,
 }
+/// The desktop's first-run theme: the default blue in the Tinted style.
+fn desktop_theme() -> &'static enzui_core::theme_file::ThemeDocument {
+    static THEME: std::sync::OnceLock<enzui_core::theme_file::ThemeDocument> =
+        std::sync::OnceLock::new();
+    THEME.get_or_init(|| {
+        enzui_core::theme_file::ThemeDocument::parse(include_str!("../assets/desktop-theme.toml"))
+            .expect("BUG: bundled desktop theme parses")
+    })
+}
+
 impl Recovery {
+    /// The shared theme, or the desktop's first-run theme when there is no
+    /// shared theme file, as in the recovery image.
+    fn theme_tokens(&self) -> EnzTheme {
+        use enzui_core::theme_file::{ThemeLoadError, ThemeStatus};
+        let Some(themes) = &self.themes else {
+            let mode = if self.dark {
+                enzui_theme::EnzThemeMode::Dark
+            } else {
+                enzui_theme::EnzThemeMode::Light
+            };
+            return desktop_theme().resolve(mode);
+        };
+        let mut theme = themes.theme().clone();
+        if matches!(
+            themes.status(),
+            ThemeStatus::Default
+                | ThemeStatus::LastKnownGood {
+                    error: ThemeLoadError::Absent
+                }
+        ) {
+            let mode = theme.mode();
+            desktop_theme().apply(&mut theme, mode);
+        }
+        theme
+    }
+
     fn new(demo: bool) -> (Self, Task<Msg>) {
         let (themes, theme_boot) = enzui_core::theme_file::integration::ThemeIntegration::boot();
         let mut app = Self {
@@ -777,18 +812,7 @@ fn localized_main() -> iced::Result {
             Recovery::view,
         )
         .title(crate::i18n::label("System Recovery"))
-        .theme(|s: &Recovery| {
-            s.themes.as_ref().map_or_else(
-                || {
-                    if s.dark {
-                        EnzTheme::dark().iced_theme()
-                    } else {
-                        EnzTheme::light().iced_theme()
-                    }
-                },
-                |themes| themes.iced_theme(),
-            )
-        })
+        .theme(|s: &Recovery| s.theme_tokens().iced_theme())
         .subscription(|s: &Recovery| {
             iced::Subscription::batch([
                 s.chrome.subscription().map(Msg::WindowState),

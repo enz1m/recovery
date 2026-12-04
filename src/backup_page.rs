@@ -309,6 +309,7 @@ impl Page {
                         .width(360)
                         .into_element(),
                         enz_button(label("Refresh"), Message::Drives)
+                            .icon("refresh-cw")
                             .kind(ButtonKind::Secondary)
                             .into_element()
                     ]
@@ -386,6 +387,7 @@ impl Page {
                 .secure(true)
                 .into_element(),
                 enz_button(label("Find backups"), Message::List)
+                    .icon("search")
                     .kind(ButtonKind::Accent)
                     .enabled(!self.busy && !self.password.is_empty())
                     .into_element()
@@ -431,6 +433,7 @@ impl Page {
                     .width(360)
                     .into_element(),
                     enz_button(label("Restore"), Message::Restore)
+                        .icon("hard-drive-download")
                         .kind(ButtonKind::Accent)
                         .enabled(
                             !self.busy

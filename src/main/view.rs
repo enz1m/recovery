@@ -3,13 +3,19 @@ use iced::widget::column;
 
 const FOOTER_HEIGHT: f32 = 77.0;
 
-const RECOVERY_ICON: &[u8] = include_bytes!("../../assets/org.enzimos.Recovery.svg");
-
-fn recovery_icon<'a>(size: f32) -> Element<'a, Msg> {
-    iced::widget::svg(iced::widget::svg::Handle::from_memory(RECOVERY_ICON))
-        .width(size)
-        .height(size)
-        .into()
+/// A quiet one-line remark with a leading icon.
+fn note<'a>(icon: &'a str, label: &'a str) -> Element<'a, Msg> {
+    row![
+        enz_icon(icon)
+            .size(16.0)
+            .tint_theme_tone(enzui_widgets::icon::IconTone::Muted),
+        enz_text(label)
+            .size(TextSize::Callout)
+            .tone(TextTone::Muted)
+    ]
+    .spacing(8.0)
+    .align_y(Alignment::Center)
+    .into()
 }
 
 impl Recovery {
@@ -73,65 +79,15 @@ impl Recovery {
     }
 
     fn localized_view(&self) -> Element<'_, Msg> {
-        let title = || {
-            let toggle =
-                enzui_widgets::switch::switch(self.dark, Msg::Theme).colors(|theme, state| {
-                    let mut c = enzui_widgets::switch::default_colors(theme, state);
-                    let p = enzui_widgets::theme_lookup::palette(theme);
-                    c.thumb = p.surface_elevated;
-                    if !state.on {
-                        c.track = p.control_border;
-                    }
-                    c
-                });
-            let leading: Element<'_, Msg> = if self.page == Page::Home {
-                row![
-                    enz_icon("sun").size(16.0),
-                    toggle,
-                    enz_icon("moon").size(16.0)
-                ]
-                .spacing(8.0)
-                .align_y(Alignment::Center)
-                .into()
-            } else {
-                row![
-                    enzui_widgets::toolbar_icon::enz_toolbar_icon("chevron-left", Msg::Back)
-                        .aria_label(crate::i18n::label("Back"))
-                        .enabled(!self.busy)
-                        .into_element(),
-                    enz_text(if self.page == Page::Files {
-                        crate::i18n::label("Files")
-                    } else {
-                        crate::i18n::label("System Recovery")
-                    })
-                    .size(TextSize::Body)
-                ]
-                .spacing(12)
-                .align_y(Alignment::Center)
-                .into()
-            };
-            let bar = enz_title_bar().push(leading);
-            if self.demo {
-                bar.push(
-                    enzui_widgets::enz_badge(crate::i18n::label("Preview — no system changes"))
-                        .tone(enzui_widgets::BadgeTone::Warning)
-                        .into_element(),
-                )
-                .into_element()
-            } else {
-                bar.into_element()
-            }
-        };
         let shell = enz_app_shell(|| self.content())
-            .layout(ShellLayout::TitlebarContent)
+            .layout(ShellLayout::ContentOnly)
             .tokens(ShellTokens {
                 show_close: !self.busy,
-                ..ShellTokens::default()
+                ..ShellTokens::flat_page().edge_inset(0.0)
             })
             .on_window_gesture(Msg::Window)
             .maximized(self.chrome.maximized())
             .fullscreen(self.chrome.fullscreen())
-            .titlebar(title)
             .into_element();
         let shell = self.manager_overlays(shell);
         let shell = enzui_widgets::modal_host::enz_modal_host(
@@ -148,13 +104,7 @@ impl Recovery {
         enzui_widgets::toast_host::enz_toast_layer(
             shell,
             self.notices(),
-            enzui_widgets::toast_host::ToastOverlayPlacement::default().bottom_inset(
-                if matches!(self.page, Page::Auth | Page::Finished) {
-                    FOOTER_HEIGHT
-                } else {
-                    0.0
-                },
-            ),
+            enzui_widgets::toast_host::ToastOverlayPlacement::default().bottom_inset(FOOTER_HEIGHT),
         )
     }
     // Notices persist until dismissal, navigation, or a new operation.
@@ -245,7 +195,89 @@ impl Recovery {
         })
         .into()
     }
+    /// The page above a bottom bar: appearance and preview status on the left,
+    /// Back and the page's action on the right.
     pub(super) fn content(&self) -> Element<'_, Msg> {
+        column![
+            container(self.page_content()).height(Length::Fill),
+            self.bottom_bar()
+        ]
+        .into()
+    }
+
+    fn bottom_bar(&self) -> Element<'_, Msg> {
+        let toggle = enzui_widgets::switch::switch(self.dark, Msg::Theme).colors(|theme, state| {
+            let mut c = enzui_widgets::switch::default_colors(theme, state);
+            let p = enzui_widgets::theme_lookup::palette(theme);
+            c.thumb = p.surface_elevated;
+            if !state.on {
+                c.track = p.control_border;
+            }
+            c
+        });
+        let mut bar = row![
+            enz_icon("sun").size(16.0),
+            toggle,
+            enz_icon("moon").size(16.0)
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center);
+        if self.demo {
+            bar = bar.push(Space::new().width(4)).push(
+                enzui_widgets::enz_badge(crate::i18n::label("Preview — no system changes"))
+                    .tone(enzui_widgets::BadgeTone::Warning)
+                    .into_element(),
+            );
+        }
+        bar = bar.push(Space::new().width(Length::Fill));
+        if !matches!(self.page, Page::Home | Page::Finished)
+            && !(self.page == Page::Snapshots && self.snapshot.is_some())
+        {
+            bar = bar.push(
+                enz_button(crate::i18n::label("Back"), Msg::Back)
+                    .icon("arrow-left")
+                    .kind(ButtonKind::Secondary)
+                    .enabled(!self.busy)
+                    .into_element(),
+            );
+        }
+        if self.busy && self.action == "files_copy" {
+            bar = bar.push(
+                enz_button(crate::i18n::label("Cancel copy"), Msg::Cancel)
+                    .icon("x")
+                    .enabled(!self.cancelling)
+                    .into_element(),
+            );
+        } else {
+            let action = match self.page {
+                Page::Auth => Some((
+                    crate::i18n::label("Unlock tools"),
+                    "lock-open",
+                    Msg::Authenticate,
+                    !self.password.is_empty() && !self.user.is_empty(),
+                )),
+                Page::Finished => Some((
+                    crate::i18n::label("Restart computer"),
+                    "rotate-ccw",
+                    Msg::Reboot,
+                    true,
+                )),
+                _ => None,
+            };
+            if let Some((label, icon, msg, enabled)) = action {
+                bar = bar.push(
+                    enz_button(label, msg)
+                        .icon(icon)
+                        .kind(ButtonKind::Accent)
+                        .enabled(enabled && !self.busy)
+                        .into_element(),
+                );
+            }
+        }
+        container(bar).padding([14.0, 24.0]).into()
+    }
+
+    fn page_content(&self) -> Element<'_, Msg> {
         if self.page == Page::Files {
             return self.file_manager();
         }
@@ -256,22 +288,21 @@ impl Recovery {
             return self.logs_view();
         }
         let (icon, title, subtitle) = self.heading();
-        let glyph: Element<'_, Msg> = if self.page == Page::Home {
-            recovery_icon(48.0)
-        } else {
-            enz_icon(icon).size(40.0).tint_theme_accent().into()
-        };
+        let glyph: Element<'_, Msg> = enz_icon(icon)
+            .size(28.0)
+            .tint_resolved(|theme| enzui_widgets::theme_lookup::palette(theme).text)
+            .into();
         let mut body = column![
-            row![
-                glyph,
+            enzui_widgets::titlebar_drag_region::titlebar_drag_region(
                 column![
-                    enz_text(title).size(TextSize::Title1),
+                    row![glyph, enz_text(title).size(TextSize::Title1)]
+                        .spacing(12.0)
+                        .align_y(Alignment::Center),
                     enz_text(subtitle).tone(TextTone::Muted)
                 ]
-                .spacing(8.0)
-            ]
-            .spacing(20.0)
-            .align_y(Alignment::Center)
+                .spacing(6.0)
+            )
+            .on_gesture(Msg::Window)
         ]
         .spacing(22.0);
         if self.page == Page::Files {
@@ -284,13 +315,6 @@ impl Recovery {
                 .align_y(Alignment::Center)
             ]
             .spacing(14);
-        }
-        if self.demo {
-            body = body.push(
-                enz_banner(crate::i18n::label("Preview — no system changes"))
-                    .tone(BannerTone::Info)
-                    .into_element(),
-            );
         }
         if self.busy && self.action == "terminal" {
             body = body
@@ -397,25 +421,48 @@ impl Recovery {
                     );
                 }
                 Page::Auth => {
-                    let mut users = row![].spacing(12);
+                    let mut users = column![].spacing(2);
                     for a in &self.accounts {
                         let name = a["name"].as_str().unwrap_or("");
-                        users = users.push(
-                            enz_button(
-                                format!("{} ({name})", a["label"].as_str().unwrap_or(name)),
-                                Msg::User(name.into()),
-                            )
-                            .kind(if self.user == name {
-                                ButtonKind::Accent
-                            } else {
-                                ButtonKind::Secondary
-                            })
-                            .into_element(),
-                        );
+                        let selected = self.user == name;
+                        users = users.push(account_row(
+                            a["label"].as_str().unwrap_or(name),
+                            name,
+                            selected,
+                            Msg::User(name.into()),
+                        ));
                     }
-                    body=body.push(Space::new().height(26)).push(users).push(enz_secure_field(&self.password,password_message,self.revealed,Msg::Reveal).id("recovery-admin-password".into()).placeholder(crate::i18n::text("Administrator password")).on_submit(Msg::Authenticate).enabled(!self.busy).into_element()).push(enz_text(crate::i18n::label("The disk passphrase unlocks storage. This password authorizes recovery tools.")).tone(TextTone::Muted));
+                    body = body
+                        .push(
+                            column![
+                                enz_text(crate::i18n::label("Administrator account"))
+                                    .size(TextSize::Headline),
+                                users
+                            ]
+                            .spacing(8),
+                        )
+                        .push(
+                            enz_secure_field(
+                                &self.password,
+                                password_message,
+                                self.revealed,
+                                Msg::Reveal,
+                            )
+                            .id("recovery-admin-password".into())
+                            .label(crate::i18n::text("Password"))
+                            .placeholder(crate::i18n::text("Administrator password"))
+                            .on_submit(Msg::Authenticate)
+                            .enabled(!self.busy)
+                            .into_element(),
+                        )
+                        .push(note(
+                            "info",
+                            crate::i18n::label(
+                                "The disk passphrase unlocks storage. This password authorizes recovery tools.",
+                            ),
+                        ));
                     if self.accounts.is_empty() {
-                        body=body.push(enz_text(crate::i18n::label("No administrator account is available. Use command-line recovery to inspect the account configuration.")));
+                        body = body.push(note("triangle-alert", crate::i18n::label("No administrator account is available. Use command-line recovery to inspect the account configuration.")));
                     }
                 }
                 Page::Files => {
@@ -532,57 +579,80 @@ impl Recovery {
                 Page::Terminal | Page::Finished => {}
             }
         }
-        let mut footer = row![].spacing(12).align_y(Alignment::Center);
-
-        footer = footer.push(Space::new().width(Length::Fill));
-        if self.busy && self.action == "files_copy" {
-            footer = footer.push(
-                enz_button(crate::i18n::label("Cancel copy"), Msg::Cancel)
-                    .enabled(!self.cancelling)
-                    .into_element(),
-            );
+        enz_scroll_view(container(body).padding(if self.page == Page::Files {
+            [18.0, 24.0]
         } else {
-            let action = match self.page {
-                Page::Auth => Some((
-                    crate::i18n::label("Unlock tools"),
-                    Msg::Authenticate,
-                    !self.password.is_empty() && !self.user.is_empty(),
-                )),
-                Page::Files => None,
-
-                Page::Finished => Some((crate::i18n::label("Restart computer"), Msg::Reboot, true)),
-                _ => None,
-            };
-            if let Some((label, msg, enabled)) = action {
-                footer = footer.push(
-                    enz_button(label, msg)
-                        .kind(ButtonKind::Accent)
-                        .enabled(enabled && !self.busy)
-                        .into_element(),
-                );
-            }
-        }
-        if self.page == Page::Home && !self.busy {
-            return enz_scroll_view(container(body).padding([30.0, 44.0]))
-                .height(Length::Fill)
-                .into_element();
-        }
-        if !matches!(self.page, Page::Auth | Page::Finished) {
-            return enz_scroll_view(container(body).padding([30.0, 44.0]))
-                .height(Length::Fill)
-                .into_element();
-        }
-        column![
-            enz_scroll_view(container(body).padding(if self.page == Page::Files {
-                [18.0, 24.0]
-            } else {
-                [30.0, 44.0]
-            }))
-            .height(Length::Fill)
-            .into_element(),
-            enz_divider().into_element(),
-            container(footer).padding([18.0, 24.0])
-        ]
-        .into()
+            [26.0, 40.0]
+        }))
+        .height(Length::Fill)
+        .into_element()
     }
+}
+
+/// A selectable account with a check when chosen, as the installer's lists.
+fn account_row<'a>(
+    label: &'a str,
+    name: &'a str,
+    selected: bool,
+    message: Msg,
+) -> Element<'a, Msg> {
+    let check: Element<'a, Msg> = if selected {
+        enz_icon("circle-check")
+            .size(18.0)
+            .tint_theme_accent()
+            .into()
+    } else {
+        Space::new().width(18.0).into()
+    };
+    enzui_widgets::focus_button::focus_button(
+        row![
+            enz_icon("user").size(20.0).tint_theme_tone(if selected {
+                enzui_widgets::icon::IconTone::Accent
+            } else {
+                enzui_widgets::icon::IconTone::Muted
+            }),
+            column![
+                enz_text(label).tone(if selected {
+                    TextTone::Accent
+                } else {
+                    TextTone::Default
+                }),
+                enz_text(name).size(TextSize::Caption).tone(TextTone::Muted)
+            ]
+            .spacing(2.0)
+            .width(Length::Fill),
+            check
+        ]
+        .spacing(12.0)
+        .align_y(Alignment::Center),
+        message,
+    )
+    .padding([9.0, 12.0])
+    .width(Length::Fill)
+    .style_focus(move |theme, status| {
+        use enzui_widgets::focus_button::FocusStatus;
+        let p = enzui_widgets::theme_lookup::palette(theme);
+        let hover = matches!(status, FocusStatus::Hovered | FocusStatus::Pressed);
+        iced::widget::button::Style {
+            background: if selected {
+                Some(p.surface_selected.into())
+            } else if hover {
+                Some(p.overlay_hover().into())
+            } else {
+                None
+            },
+            text_color: p.text,
+            border: iced::Border {
+                color: if status == FocusStatus::Focused {
+                    p.focus_ring
+                } else {
+                    iced::Color::TRANSPARENT
+                },
+                width: 2.0,
+                radius: 8.0.into(),
+            },
+            ..Default::default()
+        }
+    })
+    .into()
 }

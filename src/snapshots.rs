@@ -20,6 +20,7 @@ impl Recovery {
                     crate::i18n::label("Create a restore point"),
                     Msg::CreateSnapshot,
                 )
+                .icon("plus")
                 .enabled(!self.busy)
                 .into_element(),
             );
@@ -135,8 +136,16 @@ impl Recovery {
                     enz_text(crate::i18n::label("Your personal files stay as they are")).size(TextSize::Title3),
                     enz_text(crate::i18n::label("System files return to this restore point. Your home folder, disk encryption and package trust are preserved.")).tone(TextTone::Muted)].spacing(8)] .spacing(12))
                 .push(enz_text(crate::i18n::label("After restarting, choose enzimOS in the firmware boot menu if another operating system starts by default. Enter your enzimOS disk passphrase to begin recovery. Keep the computer connected to power.")).tone(TextTone::Muted));
-            if c["generation"].as_str().is_some_and(|generation| generation.starts_with("pre-update-")) {
-                detail = detail.push(enz_text(crate::i18n::label("Flatpak apps are kept. System package changes are reverted.")).tone(TextTone::Muted));
+            if c["generation"]
+                .as_str()
+                .is_some_and(|generation| generation.starts_with("pre-update-"))
+            {
+                detail = detail.push(
+                    enz_text(crate::i18n::label(
+                        "Flatpak apps are kept. System package changes are reverted.",
+                    ))
+                    .tone(TextTone::Muted),
+                );
             }
         } else {
             detail=detail.push(enz_icon("history").size(40.0).tint_theme_accent())
@@ -162,6 +171,7 @@ impl Recovery {
         if self.snapshot.is_some() {
             actions = actions.push(
                 enz_button(crate::i18n::label("Back to restore points"), Msg::Back)
+                    .icon("arrow-left")
                     .id("recovery-snapshot-back".into())
                     .kind(ButtonKind::Secondary)
                     .enabled(!self.busy)
@@ -171,7 +181,14 @@ impl Recovery {
         container(
             column![
                 column![
-                    enz_text(crate::i18n::label("Restore system")).size(TextSize::Title1),
+                    row![
+                        enz_icon("history").size(28.0).tint_resolved(|theme| {
+                            enzui_widgets::theme_lookup::palette(theme).text
+                        }),
+                        enz_text(crate::i18n::label("Restore system")).size(TextSize::Title1)
+                    ]
+                    .spacing(12)
+                    .align_y(Alignment::Center),
                     enz_text(crate::i18n::label("Return to an earlier working state"))
                         .tone(TextTone::Muted)
                 ]
@@ -185,20 +202,40 @@ impl Recovery {
                 ]
                 .spacing(30)
                 .height(Length::Fill),
-                actions.push(Space::new().width(Length::Fill)).push(
-                    enz_button(
-                        if self.busy && self.action == "restore" {
-                            crate::i18n::label("Starting recovery…")
-                        } else {
-                            crate::i18n::label("Restore and restart")
-                        },
-                        Msg::Restore
+                actions
+                    .push(if ready {
+                        Element::from(
+                            row![
+                                enz_icon("rotate-ccw")
+                                    .size(16.0)
+                                    .tint_theme_tone(enzui_widgets::icon::IconTone::Muted),
+                                enz_text(crate::i18n::label(
+                                    "Restarts the computer · personal files stay"
+                                ))
+                                .size(TextSize::Callout)
+                                .tone(TextTone::Muted)
+                            ]
+                            .spacing(8)
+                            .align_y(Alignment::Center),
+                        )
+                    } else {
+                        Space::new().into()
+                    })
+                    .push(Space::new().width(Length::Fill))
+                    .push(
+                        enz_button(
+                            if self.busy && self.action == "restore" {
+                                crate::i18n::label("Starting recovery…")
+                            } else {
+                                crate::i18n::label("Restore and restart")
+                            },
+                            Msg::Restore
+                        )
+                        .icon("rotate-ccw")
+                        .kind(ButtonKind::Accent)
+                        .enabled(ready)
+                        .into_element(),
                     )
-                    .icon("rotate-ccw")
-                    .kind(ButtonKind::Accent)
-                    .enabled(ready)
-                    .into_element(),
-                )
             ]
             .spacing(26)
             .height(Length::Fill),
@@ -212,7 +249,14 @@ impl Recovery {
             column![
                 row![
                     column![
-                        enz_text(crate::i18n::label("Boot logs")).size(TextSize::Title1),
+                        row![
+                            enz_icon("file-text").size(28.0).tint_resolved(|theme| {
+                                enzui_widgets::theme_lookup::palette(theme).text
+                            }),
+                            enz_text(crate::i18n::label("Boot logs")).size(TextSize::Title1)
+                        ]
+                        .spacing(12)
+                        .align_y(Alignment::Center),
                         enz_text(crate::i18n::label("Current boot · refreshes automatically"))
                             .tone(TextTone::Muted)
                     ]

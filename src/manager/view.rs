@@ -101,11 +101,7 @@ impl Recovery {
         };
         let label = enzui_widgets::icon_label::enz_icon_label(icon, e.name.clone())
             .size(TextSize::Body)
-            .icon_color(if self.dark {
-                EnzTheme::dark().palette.accent
-            } else {
-                EnzTheme::light().palette.accent
-            })
+            .icon_color(self.theme_tokens().palette.accent)
             .icon_size(18.0)
             .slot_width(18.0)
             .spacing(10.0)
